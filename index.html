@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 SMART Launch: Aprende Planificando en Cartagena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+            scroll-behavior: smooth;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .biz-card-selected {
+            border-color: #6366f1 !important;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%) !important;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2) !important;
+            transform: scale(1.03);
+        }
+
+        .progress-bar {
+            transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out 3; }
+
+        @keyframes rocket-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-rocket { animation: rocket-float 3s ease-in-out infinite; }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .animate-pulse-soft { animation: pulse-soft 2s infinite; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+        .hint-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+        .hint-box.active {
+            max-height: 300px;
+            padding: 1rem 0;
+        }
+
+        .reflection-card {
+            border-left: 4px solid #6366f1;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-complete { background: #dcfce7; color: #166534; }
+        .badge-pending { background: #f1f5f9; color: #64748b; }
+
+        .mentor-tip {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #f59e0b;
+        }
+
+        .rubric-item.checked {
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-900 pb-20">
+
+    <!-- Barra de Progreso con Indicador Pedagógico -->
+    <div class="fixed top-0 left-0 w-full h-3 bg-slate-200 z-50">
+        <div id="main-progress" class="progress-bar h-full bg-gradient-to-r from-indigo-500 to-violet-600 w-0"></div>
+    </div>
+    <div class="fixed top-3 right-4 z-50 text-xs text-slate-600 bg-white/90 px-3 py-1.5 rounded-full shadow-sm border">
+        <span id="progress-text">0%</span> completado • <span id="quadrant-count">0/4</span> cuadrantes
+    </div>
+
+    <!-- Header con Propósito de Aprendizaje -->
+    <header class="bg-gradient-to-br from-slate-900 to-indigo-900 text-white py-10 px-6 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-10 left-10 w-32 h-32 bg-indigo-400 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 right-10 w-40 h-40 bg-violet-400 rounded-full blur-3xl"></div>
+        </div>
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-6 relative z-10">
+            <div class="animate-rocket bg-white/10 backdrop-blur-sm p-5 rounded-2xl border border-white/20">
+                <i data-lucide="graduation-cap" class="w-10 h-10 text-amber-300"></i>
+            </div>
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-1">🎓 Misión: Plan Operativo</h1>
+                <p class="text-indigo-200 text-base">Aprende planificación estratégica diseñando tu negocio en Cartagena</p>
+                <div class="mt-3 flex flex-wrap gap-2 justify-center md:justify-start">
+                    <span class="badge badge-pending"><i data-lucide="circle" class="w-3 h-3"></i> Elige sector</span>
+                    <span class="badge badge-pending"><i data-lucide="circle" class="w-3 h-3"></i> Completa cuadrantes</span>
+                    <span class="badge badge-pending"><i data-lucide="circle" class="w-3 h-3"></i> Reflexiona</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 -mt-6 space-y-8">
+        
+        <!-- PASO 1: ELIGE NEGOCIO (con contexto pedagógico) -->
+        <div id="biz-selector" class="glass-card rounded-3xl p-6 md:p-8 shadow-lg border border-indigo-100">
+            <div class="flex items-start gap-4 mb-6">
+                <span class="bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                    <h2 class="text-lg font-bold text-indigo-900">Elige tu tipo de negocio</h2>
+                    <p class="text-slate-600 text-sm mt-1">Cada sector tiene desafíos únicos en Cartagena. Tu elección definirá los ejemplos y guías que verás.</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="selectBusiness('artesanías', this)" class="biz-card group p-5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 transition-all text-left bg-white hover:shadow-md">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-amber-100 p-2.5 rounded-xl">
+                            <i data-lucide="palette" class="w-6 h-6 text-amber-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Artesanías</h3>
+                            <p class="text-slate-500 text-xs mt-0.5">Venta y talleres culturales</p>
+                            <p class="text-amber-700 text-xs mt-2 font-medium">💡 Ejemplo: Taller de sombreros vueltiaos en Getsemaní</p>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="selectBusiness('delivery', this)" class="biz-card group p-5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 transition-all text-left bg-white hover:shadow-md">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-rose-100 p-2.5 rounded-xl">
+                            <i data-lucide="utensils" class="w-6 h-6 text-rose-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Gastronomía</h3>
+                            <p class="text-slate-500 text-xs mt-0.5">Delivery y restaurantes</p>
+                            <p class="text-rose-700 text-xs mt-2 font-medium">💡 Ejemplo: Cocina caribeña con delivery en Bocagrande</p>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="selectBusiness('turismo', this)" class="biz-card group p-5 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 transition-all text-left bg-white hover:shadow-md">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-cyan-100 p-2.5 rounded-xl">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-cyan-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Turismo</h3>
+                            <p class="text-slate-500 text-xs mt-0.5">Experiencias y guías</p>
+                            <p class="text-cyan-700 text-xs mt-2 font-medium">💡 Ejemplo: Tours históricos por la Ciudad Amurallada</p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- MENSAJE DE BIENVENIDA PEDAGÓGICO (aparece al seleccionar) -->
+        <div id="welcome-message" class="hidden glass-card rounded-2xl p-5 border-l-4 border-indigo-500 bg-indigo-50/50 animate-fade-in">
+            <div class="flex gap-3">
+                <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5"></i>
+                <div>
+                    <h4 class="font-bold text-indigo-900 text-sm">¡Excelente elección! 🎯</h4>
+                    <p class="text-slate-700 text-sm mt-1">Ahora construirás tu plan operativo paso a paso. Cada cuadrante te enseñará una habilidad clave de gestión empresarial. <strong>Tu trabajo se guardará automáticamente.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 2: CUADRANTES DE APRENDIZAJE -->
+        <div id="form-container" class="relative">
+            <!-- Overlay de bloqueo con mensaje constructivo -->
+            <div id="form-overlay" onclick="highlightSelector()" class="absolute inset-0 z-20 cursor-pointer flex items-center justify-center bg-white/60 backdrop-blur-sm rounded-3xl border-2 border-dashed border-slate-300 group">
+                <div class="text-center p-6">
+                    <div class="bg-indigo-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="arrow-up" class="w-6 h-6 text-indigo-600"></i>
+                    </div>
+                    <p class="font-bold text-slate-700">Selecciona un negocio arriba</p>
+                    <p class="text-slate-500 text-sm mt-1">para comenzar tu aprendizaje guiado</p>
+                </div>
+            </div>
+
+            <div id="section-form" class="grid grid-cols-1 md:grid-cols-2 gap-5 opacity-50 pointer-events-none transition-all duration-500">
+                
+                <!-- Procedimientos -->
+                <div class="glass-card rounded-2xl p-6 shadow-md border-t-4 border-indigo-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-indigo-700">
+                            <i data-lucide="workflow" class="w-5 h-5"></i>
+                            <h3 class="font-bold text-sm uppercase tracking-wide">Procedimientos</h3>
+                        </div>
+                        <span id="badge-proc" class="badge badge-pending text-xs">Pendiente</span>
+                    </div>
+                    
+                    <p class="text-slate-600 text-xs mb-3 leading-relaxed">
+                        <strong>¿Qué aprenderás?</strong> A diseñar procesos operativos eficientes. 
+                        <button type="button" onclick="toggleHint('hint-proc')" class="text-indigo-600 hover:underline font-medium ml-1">Ver guía →</button>
+                    </p>
+                    
+                    <div id="hint-proc" class="hint-box text-xs text-slate-600 bg-slate-50 rounded-lg px-3">
+                        <p class="font-medium text-slate-800 mb-2">💡 Preguntas guía:</p>
+                        <ul class="list-disc list-inside space-y-1 mb-3">
+                            <li>¿Qué pasos sigue un cliente desde que te contacta hasta que recibe tu producto?</li>
+                            <li>¿Quién hace qué en tu equipo? (aunque seas solo tú, define roles)</li>
+                            <li>¿Qué herramientas usarás? (WhatsApp Business, Excel, etc.)</li>
+                        </ul>
+                        <p class="font-medium text-slate-800 mb-2">🌴 Ejemplo Cartagena (Artesanías):</p>
+                        <p class="italic pl-2 border-l-2 border-amber-300">"1. Cliente escribe por Instagram → 2. Envío catálogo PDF con precios en COP → 3. Confirmo disponibilidad de materia prima con artesanos de Tolú → 4. Coordinó envío por Servientrega con embalaje especial para humedad"</p>
+                    </div>
+                    
+                    <textarea id="plan-proc" oninput="handleInput('proc')" 
+                        placeholder="Ej: 'Cada mañana reviso inventario en hoja de cálculo. Los pedidos de WhatsApp se registran en formulario Google Forms...'" 
+                        class="w-full p-4 rounded-xl bg-slate-50 border-2 border-transparent focus:border-indigo-400 focus:bg-white outline-none min-h-[120px] text-slate-700 text-sm leading-relaxed transition-all"></textarea>
+                    
+                    <!-- Reflexión post-escritura -->
+                    <div id="reflection-proc" class="hidden reflection-card rounded-lg p-3 mt-3">
+                        <p class="text-xs font-medium text-indigo-800 mb-2">🤔 Reflexiona:</p>
+                        <p class="text-xs text-slate-700">¿Tu procedimiento considera imprevistos comunes en Cartagena (lluvias, festivos, turismo estacional)?</p>
+                    </div>
+                </div>
+
+                <!-- Presupuesto -->
+                <div class="glass-card rounded-2xl p-6 shadow-md border-t-4 border-emerald-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-emerald-700">
+                            <i data-lucide="coins" class="w-5 h-5"></i>
+                            <h3 class="font-bold text-sm uppercase tracking-wide">Presupuesto</h3>
+                        </div>
+                        <span id="badge-pres" class="badge badge-pending text-xs">Pendiente</span>
+                    </div>
+                    
+                    <p class="text-slate-600 text-xs mb-3 leading-relaxed">
+                        <strong>¿Qué aprenderás?</strong> A estimar costos reales y proyectar sostenibilidad. 
+                        <button type="button" onclick="toggleHint('hint-pres')" class="text-indigo-600 hover:underline font-medium ml-1">Ver guía →</button>
+                    </p>
+                    
+                    <div id="hint-pres" class="hint-box text-xs text-slate-600 bg-slate-50 rounded-lg px-3">
+                        <p class="font-medium text-slate-800 mb-2">💡 Estructura sugerida:</p>
+                        <ul class="list-disc list-inside space-y-1 mb-3">
+                            <li><strong>Inversión inicial:</strong> equipos, permisos, primer inventario</li>
+                            <li><strong>Costos fijos mensuales:</strong> arriendo, servicios, plataformas</li>
+                            <li><strong>Costos variables:</strong> materiales por unidad, comisiones, envíos</li>
+                            <li><strong>Punto de equilibrio:</strong> ¿cuántas ventas necesitas para cubrir costos?</li>
+                        </ul>
+                        <p class="font-medium text-slate-800 mb-2">🌴 Ejemplo Cartagena (Gastronomía):</p>
+                        <p class="italic pl-2 border-l-2 border-emerald-300">"Inversión: $3.5M (cocina equipada + permisos Invima). Costos fijos: $1.2M/mes (arriendo Bocagrande + Rappi). Costo por plato: $8.500. Precio venta: $22.000 → Necesito vender 100 platos/mes para equilibrio"</p>
+                    </div>
+                    
+                    <textarea id="plan-pres" oninput="handleInput('pres')" 
+                        placeholder="Ej: 'Inversión inicial: $2M en herramientas. Costo fijo mensual: $400K (internet + plataforma). Cada artesanía me cuesta $15K en materiales...'" 
+                        class="w-full p-4 rounded-xl bg-slate-50 border-2 border-transparent focus:border-emerald-400 focus:bg-white outline-none min-h-[120px] text-slate-700 text-sm leading-relaxed transition-all"></textarea>
+                    
+                    <div id="reflection-pres" class="hidden reflection-card rounded-lg p-3 mt-3">
+                        <p class="text-xs font-medium text-emerald-800 mb-2">🤔 Reflexiona:</p>
+                        <p class="text-xs text-slate-700">¿Consideraste costos "ocultos" como comisiones de apps, empaques ecológicos (requeridos en Cartagena) o impuestos locales?</p>
+                    </div>
+                </div>
+
+                <!-- Programa -->
+                <div class="glass-card rounded-2xl p-6 shadow-md border-t-4 border-amber-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-amber-700">
+                            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                            <h3 class="font-bold text-sm uppercase tracking-wide">Programa</h3>
+                        </div>
+                        <span id="badge-prog" class="badge badge-pending text-xs">Pendiente</span>
+                    </div>
+                    
+                    <p class="text-slate-600 text-xs mb-3 leading-relaxed">
+                        <strong>¿Qué aprenderás?</strong> A priorizar acciones y gestionar el tiempo. 
+                        <button type="button" onclick="toggleHint('hint-prog')" class="text-indigo-600 hover:underline font-medium ml-1">Ver guía →</button>
+                    </p>
+                    
+                    <div id="hint-prog" class="hint-box text-xs text-slate-600 bg-slate-50 rounded-lg px-3">
+                        <p class="font-medium text-slate-800 mb-2">💡 Método SMART para tus metas:</p>
+                        <ul class="list-disc list-inside space-y-1 mb-3">
+                            <li><strong>S</strong>pecífica: ¿qué exactamente harás?</li>
+                            <li><strong>M</strong>edible: ¿cómo sabrás que lo lograste?</li>
+                            <li><strong>A</strong>lcanzable: ¿es realista con tus recursos?</li>
+                            <li><strong>R</strong>elevante: ¿contribuye a tu objetivo principal?</li>
+                            <li><strong>T</strong>emporal: ¿para cuándo?</li>
+                        </ul>
+                        <p class="font-medium text-slate-800 mb-2">🌴 Ejemplo Cartagena (Turismo):</p>
+                        <p class="italic pl-2 border-l-2 border-amber-300">"Semana 1: Registrar empresa en Cámara de Comercio Cartagena. Semana 2: Crear perfil en TripAdvisor con fotos profesionales del Castillo. Semana 3: Alianza con 2 hoteles boutique para referidos. Meta mes 1: 5 reservas pagadas"</p>
+                    </div>
+                    
+                    <textarea id="plan-prog" oninput="handleInput('prog')" 
+                        placeholder="Ej: 'Semana 1: Investigar permisos en Secretaría de Turismo. Semana 2: Crear Instagram con 9 fotos profesionales. Semana 3: Ofrecer prueba gratis a 3 influencers locales...'" 
+                        class="w-full p-4 rounded-xl bg-slate-50 border-2 border-transparent focus:border-amber-400 focus:bg-white outline-none min-h-[120px] text-slate-700 text-sm leading-relaxed transition-all"></textarea>
+                    
+                    <div id="reflection-prog" class="hidden reflection-card rounded-lg p-3 mt-3">
+                        <p class="text-xs font-medium text-amber-800 mb-2">🤔 Reflexiona:</p>
+                        <p class="text-xs text-slate-700">¿Tu programa considera temporadas altas/bajas de turismo en Cartagena? ¿Dejaste margen para imprevistos?</p>
+                    </div>
+                </div>
+
+                <!-- Normas -->
+                <div class="glass-card rounded-2xl p-6 shadow-md border-t-4 border-rose-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-rose-700">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <h3 class="font-bold text-sm uppercase tracking-wide">Normas</h3>
+                        </div>
+                        <span id="badge-norm" class="badge badge-pending text-xs">Pendiente</span>
+                    </div>
+                    
+                    <p class="text-slate-600 text-xs mb-3 leading-relaxed">
+                        <strong>¿Qué aprenderás?</strong> A construir calidad y ética empresarial. 
+                        <button type="button" onclick="toggleHint('hint-norm')" class="text-indigo-600 hover:underline font-medium ml-1">Ver guía →</button>
+                    </p>
+                    
+                    <div id="hint-norm" class="hint-box text-xs text-slate-600 bg-slate-50 rounded-lg px-3">
+                        <p class="font-medium text-slate-800 mb-2">💡 Dos tipos de normas:</p>
+                        <ul class="list-disc list-inside space-y-1 mb-3">
+                            <li><strong>Calidad:</strong> ¿Qué estándar mínimo debe tener tu producto/servicio?</li>
+                            <li><strong>Conducta:</strong> ¿Cómo te relacionas con clientes, proveedores y la comunidad?</li>
+                        </ul>
+                        <p class="font-medium text-slate-800 mb-2">🌴 Ejemplo Cartagena (Artesanías):</p>
+                        <p class="italic pl-2 border-l-2 border-rose-300">"Calidad: Cada pieza lleva certificado de autenticidad y nombre del artesano. Conducta: Pago justo a artesanos (mínimo 60% del precio de venta), empaques sin plástico, y 5% de ganancias para taller comunitario en barrio Nelson Mandela"</p>
+                    </div>
+                    
+                    <textarea id="plan-norm" oninput="handleInput('norm')" 
+                        placeholder="Ej: 'Calidad: Revisión final de cada producto antes de entregar. Conducta: Responder mensajes en menos de 2 horas, política clara de devoluciones...'" 
+                        class="w-full p-4 rounded-xl bg-slate-50 border-2 border-transparent focus:border-rose-400 focus:bg-white outline-none min-h-[120px] text-slate-700 text-sm leading-relaxed transition-all"></textarea>
+                    
+                    <div id="reflection-norm" class="hidden reflection-card rounded-lg p-3 mt-3">
+                        <p class="text-xs font-medium text-rose-800 mb-2">🤔 Reflexiona:</p>
+                        <p class="text-xs text-slate-700">¿Tus normas reflejan los valores de Cartagena (sostenibilidad, cultura caribeña, inclusión)? ¿Son medibles y aplicables?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONSEJO DEL MENTOR (aparece al completar 2+ cuadrantes) -->
+        <div id="mentor-tip" class="hidden mentor-tip rounded-2xl p-5 border border-amber-200 animate-fade-in">
+            <div class="flex gap-3">
+                <div class="bg-amber-200 p-2 rounded-full flex-shrink-0">
+                    <i data-lucide="user-check" class="w-4 h-4 text-amber-800"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-amber-900 text-sm">💬 Consejo de tu Mentor Virtual</h4>
+                    <p id="mentor-message" class="text-amber-800 text-sm mt-1 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTÓN DE GENERAR CON VALIDACIÓN FORMATIVA -->
+        <div class="flex flex-col items-center gap-4 pt-4">
+            <button id="btn-generate" onclick="generateReport()" 
+                class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-10 py-4 rounded-2xl text-lg shadow-lg transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed pulse-button">
+                <i data-lucide="sparkles"></i> <span>Generar mi Plan de Aprendizaje</span>
+            </button>
+            <p id="error-msg" class="text-rose-600 text-sm font-medium hidden bg-rose-50 px-4 py-2 rounded-lg border border-rose-200">
+                ⚠️ Para aprender de verdad, completa los 4 cuadrantes. Cada uno desarrolla una habilidad distinta.
+            </p>
+            
+            <!-- Indicador de calidad -->
+            <div id="quality-indicator" class="hidden text-center">
+                <p class="text-xs text-slate-500 mb-2">Nivel de profundidad de tu plan:</p>
+                <div class="flex items-center gap-2 justify-center">
+                    <span id="quality-level" class="font-bold text-indigo-700">Básico</span>
+                    <div class="flex gap-1">
+                        <span class="w-2 h-2 rounded-full bg-slate-300" id="dot-1"></span>
+                        <span class="w-2 h-2 rounded-full bg-slate-300" id="dot-2"></span>
+                        <span class="w-2 h-2 rounded-full bg-slate-300" id="dot-3"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE AUTOEVALUACIÓN (antes del modal) -->
+        <div id="self-assessment" class="hidden glass-card rounded-2xl p-6 border border-slate-200">
+            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-5 h-5 text-indigo-600"></i>
+                Autoevaluación: ¿Qué tan sólido es tu plan?
+            </h3>
+            <p class="text-slate-600 text-sm mb-4">Marca las afirmaciones que describen tu trabajo. Esto te ayuda a identificar fortalezas y áreas de mejora.</p>
+            
+            <div class="space-y-2">
+                <label class="rubric-item flex items-start gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                    <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500" onchange="updateRubric()">
+                    <span class="text-sm text-slate-700">Mis procedimientos describen pasos concretos, no solo ideas generales</span>
+                </label>
+                <label class="rubric-item flex items-start gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                    <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500" onchange="updateRubric()">
+                    <span class="text-sm text-slate-700">Mi presupuesto incluye al menos 3 tipos de costos diferentes</span>
+                </label>
+                <label class="rubric-item flex items-start gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                    <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500" onchange="updateRubric()">
+                    <span class="text-sm text-slate-700">Mi programa tiene metas con fechas específicas (no solo "pronto" o "después")</span>
+                </label>
+                <label class="rubric-item flex items-start gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                    <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500" onchange="updateRubric()">
+                    <span class="text-sm text-slate-700">Mis normas incluyen tanto calidad del producto como valores éticos</span>
+                </label>
+            </div>
+            
+            <div id="rubric-feedback" class="mt-4 p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-sm text-indigo-800 hidden">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Resultado Pedagógico -->
+    <div id="plan-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white flex justify-between items-center">
+                <div>
+                    <h2 id="modal-title" class="text-xl font-bold flex items-center gap-2">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                        <span>¡Felicidades! Tu Plan de Aprendizaje</span>
+                    </h2>
+                    <p class="text-indigo-100 text-sm mt-1">Guárdalo, imprímelo o compártelo para recibir feedback</p>
+                </div>
+                <button onclick="closeModal()" class="hover:rotate-90 transition-transform p-2 hover:bg-white/20 rounded-lg">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-grow bg-gradient-to-b from-slate-50 to-white">
+                <!-- Encabezado del reporte -->
+                <div class="text-center mb-6 pb-4 border-b border-slate-200">
+                    <div class="inline-flex items-center gap-2 bg-indigo-100 text-indigo-800 px-4 py-2 rounded-full text-sm font-medium mb-3">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        Cartagena de Indias • <span id="report-biz" class="font-bold capitalize"></span>
+                    </div>
+                    <p class="text-slate-600 text-sm max-w-2xl mx-auto">
+                        Este documento resume tu proceso de aprendizaje. Las <strong>secciones en cursiva</strong> son ejemplos guía; tu valor está en tus respuestas originales.
+                    </p>
+                </div>
+
+                <!-- Cuadrantes del reporte -->
+                <div id="report-content" class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6"></div>
+
+                <!-- Sección de Aprendizajes Clave -->
+                <div class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl p-5 border border-indigo-100 mb-6">
+                    <h3 class="font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="brain" class="w-5 h-5"></i>
+                        💡 Lo que aprendiste hoy
+                    </h3>
+                    <ul id="learnings-list" class="space-y-2 text-sm text-slate-700">
+                        <!-- Se genera dinámicamente -->
+                    </ul>
+                </div>
+
+                <!-- Próximos Pasos Accionables -->
+                <div class="bg-amber-50 rounded-2xl p-5 border border-amber-200">
+                    <h3 class="font-bold text-amber-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="rocket" class="w-5 h-5"></i>
+                        🚀 Tus próximos 3 pasos
+                    </h3>
+                    <ol id="next-steps" class="space-y-3 text-sm text-amber-900">
+                        <!-- Se genera dinámicamente -->
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="p-5 border-t bg-white flex flex-col sm:flex-row gap-3">
+                <button onclick="window.print()" class="flex-1 py-3 border-2 border-slate-300 rounded-xl font-bold hover:bg-slate-50 transition-all flex items-center justify-center gap-2 text-slate-700">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / Guardar PDF
+                </button>
+                <button onclick="copyReport()" class="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="copy" class="w-4 h-4"></i> Copiar para compartir
+                </button>
+                <button onclick="closeModal()" class="flex-1 py-3 border-2 border-indigo-200 text-indigo-700 rounded-xl font-bold hover:bg-indigo-50 transition-all">
+                    Seguir Mejorando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notificaciones -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden animate-fade-in">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3">
+            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toast-message" class="text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar íconos
+        lucide.createIcons();
+
+        // Estado de la aplicación con metadatos pedagógicos
+        const appState = {
+            'artesanías': { 
+                proc: '', pres: '', prog: '', norm: '',
+                completed: { proc: false, pres: false, prog: false, norm: false },
+                reflections: { proc: false, pres: false, prog: false, norm: false }
+            },
+            'delivery': { 
+                proc: '', pres: '', prog: '', norm: '',
+                completed: { proc: false, pres: false, prog: false, norm: false },
+                reflections: { proc: false, pres: false, prog: false, norm: false }
+            },
+            'turismo': { 
+                proc: '', pres: '', prog: '', norm: '',
+                completed: { proc: false, pres: false, prog: false, norm: false },
+                reflections: { proc: false, pres: false, prog: false, norm: false }
+            }
+        };
+        
+        let selectedBiz = "";
+        const MIN_LENGTH = 30; // Mínimo para considerar "completado"
+
+        // ===== FUNCIONES PRINCIPALES =====
+
+        function selectBusiness(type, btn) {
+            selectedBiz = type;
+            
+            // UI: Actualizar selección
+            document.querySelectorAll('.biz-card').forEach(c => c.classList.remove('biz-card-selected'));
+            btn.classList.add('biz-card-selected');
+            
+            // UI: Desbloquear formulario con animación
+            const form = document.getElementById('section-form');
+            const overlay = document.getElementById('form-overlay');
+            form.classList.remove('opacity-50', 'pointer-events-none');
+            overlay.classList.add('hidden');
+            
+            // Mostrar mensaje de bienvenida
+            document.getElementById('welcome-message').classList.remove('hidden');
+            
+            // Cargar datos guardados
+            loadDataIntoForm(type);
+            
+            // Actualizar progreso y badges
+            updateProgress();
+            updateBadges();
+            
+            // Scroll suave al formulario
+            setTimeout(() => {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+            
+            showToast(`¡Genial! Empezando con <strong>${type}</strong>. Cada cuadrante que completes te acerca a dominar la planificación.`);
+        }
+
+        function loadDataIntoForm(type) {
+            const data = appState[type];
+            document.getElementById('plan-proc').value = data.proc;
+            document.getElementById('plan-pres').value = data.pres;
+            document.getElementById('plan-prog').value = data.prog;
+            document.getElementById('plan-norm').value = data.norm;
+            
+            // Mostrar reflexiones si ya se completaron antes
+            ['proc', 'pres', 'prog', 'norm'].forEach(key => {
+                if (data.reflections[key]) {
+                    document.getElementById(`reflection-${key}`).classList.remove('hidden');
+                }
+            });
+        }
+
+        function toggleHint(hintId) {
+            const hint = document.getElementById(hintId);
+            const isActive = hint.classList.contains('active');
+            
+            // Cerrar todos los hints primero
+            document.querySelectorAll('.hint-box').forEach(h => {
+                h.classList.remove('active');
+            });
+            
+            // Alternar el seleccionado
+            if (!isActive) {
+                hint.classList.add('active');
+            }
+        }
+
+        function handleInput(field) {
+            if (!selectedBiz) return;
+            
+            const value = document.getElementById(`plan-${field}`).value;
+            appState[selectedBiz][field] = value;
+            
+            // Validar completitud (mínimo de caracteres + contenido significativo)
+            const isComplete = value.trim().length >= MIN_LENGTH && value.trim().split(' ').length >= 8;
+            appState[selectedBiz].completed[field] = isComplete;
+            
+            // Mostrar reflexión después de escribir suficiente
+            if (isComplete && !appState[selectedBiz].reflections[field]) {
+                setTimeout(() => {
+                    document.getElementById(`reflection-${field}`).classList.remove('hidden');
+                    appState[selectedBiz].reflections[field] = true;
+                }, 800);
+            }
+            
+            // Actualizar UI
+            updateProgress();
+            updateBadges();
+            checkMentorTip();
+            updateQualityIndicator();
+            
+            // Guardar en localStorage (persistencia)
+            localStorage.setItem('smartLaunch_state', JSON.stringify(appState));
+        }
+
+        function updateBadges() {
+            ['proc', 'pres', 'prog', 'norm'].forEach(field => {
+                const badge = document.getElementById(`badge-${field}`);
+                const isComplete = appState[selectedBiz]?.completed[field];
+                
+                if (isComplete) {
+                    badge.className = 'badge badge-complete text-xs';
+                    badge.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> Listo';
+                } else {
+                    badge.className = 'badge badge-pending text-xs';
+                    badge.innerHTML = '<i data-lucide="circle" class="w-3 h-3"></i> Pendiente';
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function updateProgress() {
+            if (!selectedBiz) return;
+            
+            const data = appState[selectedBiz];
+            let count = 0;
+            ['proc', 'pres', 'prog', 'norm'].forEach(f => {
+                if (data.completed[f]) count++;
+            });
+            
+            const percent = Math.round((count / 4) * 100);
+            document.getElementById('main-progress').style.width = `${percent}%`;
+            document.getElementById('progress-text').textContent = `${percent}%`;
+            document.getElementById('quadrant-count').textContent = `${count}/4`;
+            
+            // Actualizar badges del header
+            const headerBadges = document.querySelectorAll('#header .badge');
+            if (count >= 1) headerBadges[0].className = 'badge badge-complete';
+            if (count >= 3) headerBadges[1].className = 'badge badge-complete';
+            if (count === 4) headerBadges[2].className = 'badge badge-complete';
+        }
+
+        function checkMentorTip() {
+            if (!selectedBiz) return;
+            
+            const completed = Object.values(appState[selectedBiz].completed).filter(v => v).length;
+            const tipBox = document.getElementById('mentor-tip');
+            const tipMsg = document.getElementById('mentor-message');
+            
+            if (completed >= 2) {
+                tipBox.classList.remove('hidden');
+                
+                const tips = {
+                    'artesanías': "Recuerda: en Cartagena, la autenticidad vende. Vincular tu marca con artesanos locales no solo es ético, sino que genera historias que los turistas valoran. ¿Ya pensaste en cómo certificar la procedencia?",
+                    'delivery': "Dato clave: en zonas turísticas como Bocagrande, el 70% de los pedidos por app son de extranjeros. ¿Tu menú y empaques comunican claramente en inglés? Pequeños detalles marcan la diferencia.",
+                    'turismo': "Oportunidad: Cartagena tiene temporada alta en diciembre y semana santa. Programa tus alianzas con hoteles 2 meses antes. ¿Ya identificaste qué fechas son críticas para tu negocio?"
+                };
+                
+                tipMsg.textContent = tips[selectedBiz] || "¡Vas por excelente camino! La consistencia en los 4 cuadrantes es lo que separa una idea de un plan ejecutable.";
+            } else {
+                tipBox.classList.add('hidden');
+            }
+        }
+
+        function updateQualityIndicator() {
+            if (!selectedBiz) return;
+            
+            const data = appState[selectedBiz];
+            const fields = ['proc', 'pres', 'prog', 'norm'];
+            const totalChars = fields.reduce((sum, f) => sum + data[f].length, 0);
+            const avgWords = fields.reduce((sum, f) => {
+                return sum + (data[f].trim().split(/\s+/).filter(w => w.length > 0).length);
+            }, 0) / 4;
+            
+            const indicator = document.getElementById('quality-indicator');
+            const level = document.getElementById('quality-level');
+            const dots = [1,2,3].map(i => document.getElementById(`dot-${i}`));
+            
+            indicator.classList.remove('hidden');
+            
+            // Reset dots
+            dots.forEach(d => d.className = 'w-2 h-2 rounded-full bg-slate-300');
+            
+            if (totalChars > 400 && avgWords > 15) {
+                level.textContent = "Avanzado";
+                level.className = "font-bold text-emerald-700";
+                dots.forEach(d => d.className = 'w-2 h-2 rounded-full bg-emerald-500');
+            } else if (totalChars > 200 && avgWords > 10) {
+                level.textContent = "Intermedio";
+                level.className = "font-bold text-amber-700";
+                dots[0].className = 'w-2 h-2 rounded-full bg-amber-500';
+                dots[1].className = 'w-2 h-2 rounded-full bg-amber-500';
+            } else {
+                level.textContent = "Básico";
+                level.className = "font-bold text-slate-700";
+                dots[0].className = 'w-2 h-2 rounded-full bg-indigo-500';
+            }
+        }
+
+        function updateRubric() {
+            const checkboxes = document.querySelectorAll('#self-assessment input[type="checkbox"]');
+            const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const feedback = document.getElementById('rubric-feedback');
+            
+            // Actualizar estilo de items
+            checkboxes.forEach((cb, i) => {
+                const item = cb.closest('.rubric-item');
+                if (cb.checked) {
+                    item.classList.add('checked');
+                } else {
+                    item.classList.remove('checked');
+                }
+            });
+            
+            // Feedback contextual
+            feedback.classList.remove('hidden');
+            if (checkedCount >= 4) {
+                feedback.innerHTML = "<strong>¡Excelente!</strong> Tu plan muestra profundidad estratégica. Estás listo para la siguiente fase: validación con clientes reales.";
+                feedback.className = "mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800";
+            } else if (checkedCount >= 2) {
+                feedback.innerHTML = "<strong>Buen progreso.</strong> Revisa los cuadrantes sin marcar: ¿puedes agregar un detalle más concreto en cada uno? La especificidad es clave para ejecutar.";
+                feedback.className = "mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800";
+            } else {
+                feedback.innerHTML = "<strong>¡Ánimo!</strong> Usa las guías (botón 'Ver guía') para enriquecer cada sección. Un plan sólido se construye con detalles accionables.";
+                feedback.className = "mt-4 p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-sm text-indigo-800";
+            }
+        }
+
+        function highlightSelector() {
+            const selector = document.getElementById('biz-selector');
+            selector.classList.add('animate-shake', 'ring-4', 'ring-indigo-300');
+            setTimeout(() => {
+                selector.classList.remove('animate-shake', 'ring-4', 'ring-indigo-300');
+            }, 1200);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerHTML = message;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // ===== GENERACIÓN DE REPORTE PEDAGÓGICO =====
+
+        function generateReport() {
+            const current = appState[selectedBiz];
+            const fields = ['proc', 'pres', 'prog', 'norm'];
+            const titles = ['Procedimientos', 'Presupuesto', 'Programa', 'Normas'];
+            const colors = ['indigo', 'emerald', 'amber', 'rose'];
+            
+            // Validación formativa (no solo bloquear, sino enseñar)
+            const incomplete = fields.filter(f => !current.completed[f]);
+            if (incomplete.length > 0) {
+                document.getElementById('error-msg').classList.remove('hidden');
+                
+                // Sugerencia específica
+                const fieldNames = {
+                    'proc': 'Procedimientos',
+                    'pres': 'Presupuesto', 
+                    'prog': 'Programa',
+                    'norm': 'Normas'
+                };
+                document.getElementById('error-msg').innerHTML = 
+                    `⚠️ Te faltan: <strong>${incomplete.map(f => fieldNames[f]).join(', ')}</strong>.<br>
+                    <span class="text-xs font-normal">Consejo: Usa el botón "Ver guía" en cada cuadrante para ejemplos concretos de Cartagena.</span>`;
+                
+                // Resaltar campos incompletos
+                incomplete.forEach(f => {
+                    const textarea = document.getElementById(`plan-${f}`);
+                    textarea.classList.add('ring-2', 'ring-rose-300', 'animate-pulse-soft');
+                    setTimeout(() => textarea.classList.remove('ring-2', 'ring-rose-300', 'animate-pulse-soft'), 2000);
+                });
+                
+                return;
+            }
+            
+            document.getElementById('error-msg').classList.add('hidden');
+            
+            // Mostrar autoevaluación antes del reporte
+            document.getElementById('self-assessment').classList.remove('hidden');
+            document.getElementById('self-assessment').scrollIntoView({ behavior: 'smooth' });
+            
+            // Generar contenido del reporte (se muestra al confirmar)
+            setTimeout(() => {
+                const content = document.getElementById('report-content');
+                content.innerHTML = fields.map((field, i) => 
+                    createReportBox(titles[i], current[field], colors[i], field)
+                ).join('');
+                
+                // Generar aprendizajes clave
+                generateLearnings();
+                
+                // Generar próximos pasos
+                generateNextSteps();
+                
+                // Mostrar modal
+                document.getElementById('modal-title').innerHTML = 
+                    `<i data-lucide="award" class="w-5 h-5"></i> ¡Felicidades! Tu Plan de Aprendizaje`;
+                document.getElementById('report-biz').textContent = selectedBiz;
+                document.getElementById('plan-modal').classList.remove('hidden');
+                lucide.createIcons();
+                
+                showToast("🎉 ¡Plan generado! Revisa tus aprendizajes clave abajo.");
+            }, 600);
+        }
+
+        function createReportBox(title, text, color, fieldKey) {
+            // Extraer 1-2 frases clave para "lo más importante"
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+            const highlight = sentences.slice(0, 2).map(s => s.trim()).join('. ') + '.';
+            
+            return `
+                <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-${color}-700 text-xs uppercase tracking-wider flex items-center gap-2">
+                            <i data-lucide="${getIconForField(fieldKey)}" class="w-4 h-4"></i>
+                            ${title}
+                        </h4>
+                        <span class="text-xs text-slate-400">${text.trim().split(/\s+/).length} palabras</span>
+                    </div>
+                    
+                    <div class="mb-4 p-3 bg-${color}-50 rounded-lg border border-${color}-100">
+                        <p class="text-xs font-medium text-${color}-800 mb-1">✨ Lo más estratégico:</p>
+                        <p class="text-sm text-slate-800 italic">"${highlight}"</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 mb-2">Tu desarrollo completo:</p>
+                        <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${text}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getIconForField(field) {
+            const icons = {
+                'proc': 'workflow',
+                'pres': 'coins', 
+                'prog': 'calendar-days',
+                'norm': 'shield-check'
+            };
+            return icons[field] || 'circle';
+        }
+
+        function generateLearnings() {
+            const learnings = [
+                "✅ <strong>Pensamiento sistémico:</strong> Aprendiste a conectar operaciones, finanzas, tiempo y calidad en un solo plan.",
+                "✅ <strong>Contextualización:</strong> Adaptaste conceptos de gestión a la realidad económica y cultural de Cartagena.",
+                "✅ <strong>Metacognición:</strong> Las preguntas de reflexión te ayudaron a evaluar la calidad de tu propio trabajo.",
+                "✅ <strong>Acción orientada:</strong> Transformaste ideas abstractas en pasos ejecutables con criterios de éxito."
+            ];
+            
+            document.getElementById('learnings-list').innerHTML = learnings.map(l => `<li>${l}</li>`).join('');
+        }
+
+        function generateNextSteps() {
+            const steps = {
+                'artesanías': [
+                    "🔍 <strong>Valida con artesanos:</strong> Comparte tu sección de Procedimientos con 1-2 artesanos locales. ¿Es realista tu flujo?",
+                    "💰 <strong>Calcula precio real:</strong> Usa tu Presupuesto para definir un precio que cubra costos + 30% de margen. ¿Es competitivo en Mercado de Getsemaní?",
+                    "🤝 <strong>Busca tu primera alianza:</strong> Contacta a una tienda de souvenirs o hotel boutique para probar tu propuesta de valor."
+                ],
+                'delivery': [
+                    "🍽️ <strong>Prueba de sabor:</strong> Prepara 5 porciones de tu plato estrella y pide feedback honesto a amigos (usa una rúbrica simple: sabor, presentación, temperatura).",
+                    "📱 <strong>Optimiza tu canal:</strong> Si usas WhatsApp Business, configura respuestas automáticas con tu menú y tiempos de entrega.",
+                    "🗺️ <strong>Define tu zona:</strong> Con tu Presupuesto, calcula hasta dónde puedes entregar manteniendo rentabilidad. Empieza con 2-3 barrios."
+                ],
+                'turismo': [
+                    "👥 <strong>Entrevista a 3 turistas:</strong> Pregunta qué experiencias les faltaron en Cartagena. ¿Tu Programa responde a esas necesidades?",
+                    "📸 <strong>Crea tu 'producto mínimo viable':strong> Diseña UNA experiencia completa (no 5) y ofrécela a precio promocional a los primeros 5 clientes.",
+                    "🤝 <strong>Alianza estratégica:</strong> Identifica 1 hotel o hostal para ofrecer tu tour como valor agregado. Prepara un pitch de 2 minutos."
+                ]
+            };
+            
+            document.getElementById('next-steps').innerHTML = 
+                (steps[selectedBiz] || steps['turismo']).map((step, i) => 
+                    `<li><span class="font-bold">${i+1}.</span> ${step}</li>`
+                ).join('');
+        }
+
+        function closeModal() {
+            document.getElementById('plan-modal').classList.add('hidden');
+            // Ocultar autoevaluación para próxima vez
+            document.getElementById('self-assessment').classList.add('hidden');
+        }
+
+        async function copyReport() {
+            const reportText = `
+🎓 MI PLAN OPERATIVO - CARTAGENA
+Sector: ${selectedBiz.toUpperCase()}
+Fecha: ${new Date().toLocaleDateString('es-CO')}
+
+📋 PROCEDIMIENTOS:
+${appState[selectedBiz].proc}
+
+💰 PRESUPUESTO:
+${appState[selectedBiz].pres}
+
+📅 PROGRAMA:
+${appState[selectedBiz].prog}
+
+⚖️ NORMAS:
+${appState[selectedBiz].norm}
+
+💡 APRENDIZAJES CLAVE:
+• Pensamiento sistémico: conecté operaciones, finanzas, tiempo y calidad
+• Contextualización: adapté la teoría a la realidad de Cartagena
+• Metacognición: reflexioné sobre la calidad de mi propio trabajo
+• Acción orientada: transformé ideas en pasos ejecutables
+
+🚀 PRÓXIMOS PASOS:
+${(document.getElementById('next-steps').textContent || 'Revisar reporte impreso').trim()}
+            `.trim();
+            
+            try {
+                await navigator.clipboard.writeText(reportText);
+                showToast("📋 ¡Copiado! Pégalo en WhatsApp, email o tu cuaderno de aprendizaje.");
+            } catch (err) {
+                showToast("⚠️ No se pudo copiar. Selecciona y copia manualmente el reporte.");
+            }
+        }
+
+        // ===== INICIALIZACIÓN Y PERSISTENCIA =====
+        
+        // Cargar estado guardado al iniciar
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('smartLaunch_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    // Fusionar con estado base para mantener estructura
+                    Object.keys(parsed).forEach(biz => {
+                        if (appState[biz]) {
+                            appState[biz] = { ...appState[biz], ...parsed[biz] };
+                        }
+                    });
+                    showToast("🔄 Tu progreso anterior fue cargado. ¡Continúa donde lo dejaste!");
+                } catch (e) {
+                    console.warn('No se pudo cargar el estado guardado', e);
+                }
+            }
+            
+            // Inicializar íconos después de cargar contenido dinámico
+            setTimeout(() => lucide.createIcons(), 100);
+        });
+
+        // Guardar automáticamente cada 30 segundos (backup)
+        setInterval(() => {
+            if (selectedBiz) {
+                localStorage.setItem('smartLaunch_state', JSON.stringify(appState));
+            }
+        }, 30000);
+
+        // Prevenir pérdida de datos al cerrar
+        window.addEventListener('beforeunload', (e) => {
+            if (selectedBiz) {
+                const hasUnsaved = Object.values(appState[selectedBiz]).some(v => 
+                    typeof v === 'string' && v.trim().length > 0
+                );
+                if (hasUnsaved) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
